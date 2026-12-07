@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NoteSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div id="app" class="app">
+
+    <!-- Area 1: sidebar with search, views and categories -->
+    <aside class="sidebar">
+      <h1 class="app-name">NoteSpace</h1>
+
+      <label class="visually-hidden" for="search-input">Search your notes</label>
+      <input id="search-input" class="input" type="search" placeholder="Search your notes...">
+
+      <!-- Each button's data-view says which notes the dashboard shows -->
+      <nav id="navigation" class="nav" aria-label="Views">
+        <ul class="nav-list">
+          <li><button class="nav-item active" type="button" data-view="all" aria-current="page">All Notes</button></li>
+          <li><button class="nav-item" type="button" data-view="favorites">Favorites</button></li>
+          <li><button class="nav-item" type="button" data-view="archive">Archive</button></li>
+        </ul>
+
+        <h2 class="nav-heading">Categories</h2>
+        <ul class="nav-list">
+          <li><button class="nav-item" type="button" data-view="Personal">Personal</button></li>
+          <li><button class="nav-item" type="button" data-view="Study">Study</button></li>
+          <li><button class="nav-item" type="button" data-view="Work">Work</button></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Area 2: dashboard with the note cards -->
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <h2 id="view-heading" class="view-heading">My Notes</h2>
+          <p id="note-count" class="note-count">No notes</p>
+        </div>
+        <button id="create-note-btn" class="btn btn-primary" type="button">Create Note</button>
+      </header>
+
+      <!-- Note cards are created by JavaScript and placed in this list -->
+      <ul id="note-grid" class="note-grid"></ul>
+      <p id="empty-message" class="empty-message">No notes yet. Create your first one.</p>
+    </main>
+
+  </div>
+
+</body>
+</html>

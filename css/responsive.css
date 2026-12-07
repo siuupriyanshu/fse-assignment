@@ -1,0 +1,26 @@
+/*
+ * responsive.css
+ * Only the media queries: how the layout changes on small screens.
+ * Loaded after style.css, so these rules win.
+ */
+
+/* Phones and narrow windows: the sidebar moves above the dashboard */
+@media (max-width: 768px) {
+  /* One column; the sidebar row is only as tall as its content */
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: var(--space-16);
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .dashboard {
+    padding: var(--space-16);
+  }
+}

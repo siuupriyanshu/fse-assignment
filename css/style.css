@@ -1,0 +1,269 @@
+/*
+ * style.css
+ * All base styles and components for NoteSpace.
+ * Screen-size adjustments live in responsive.css.
+ *
+ * Contents:
+ *   1. Design tokens (colors, spacing, text sizes)
+ *   2. Base styles and helpers
+ *   3. Buttons and inputs
+ *   4. Page layout
+ *   5. Sidebar
+ *   6. Dashboard
+ */
+
+/* ---------- 1. Design tokens ----------
+   Every color, space and text size is defined once here and used
+   everywhere else through var(), so the whole look can be changed
+   in one place. */
+
+:root {
+  /* Neutral base */
+  --color-page: #f7f7f5;
+  --color-surface: #ffffff;
+  --color-text: #1f2328;
+  --color-muted: #5f6672;
+  --color-border: #e4e4e0;
+  --color-hover: rgba(31, 35, 40, 0.06);
+  --color-backdrop: rgba(31, 35, 40, 0.4);
+
+  /* The one accent color: primary button, active sidebar item, focus */
+  --color-accent: #3b5bdb;
+  --color-accent-soft: #edf0fc;
+  --color-on-accent: #ffffff;
+
+  --color-danger: #c92a2a;
+
+  /* Spacing scale, based on 4px */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Four text sizes and two weights */
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 22px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+
+  --radius: 8px;
+  --transition: 150ms ease;
+  --control-height: 36px;
+  --sidebar-width: 240px;
+}
+
+/* ---------- 2. Base styles and helpers ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Keyboard focus is always clearly visible */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Hidden on screen but still read out by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 3. Buttons and inputs ---------- */
+
+/* Quiet outline button: the default look */
+.btn {
+  height: var(--control-height);
+  padding: 0 var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.btn:hover {
+  border-color: var(--color-muted);
+}
+
+/* The single primary button on screen */
+.btn-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.btn-primary:hover {
+  border-color: var(--color-accent);
+  filter: brightness(0.92);
+}
+
+.input {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  transition: border-color var(--transition);
+}
+
+.input:hover {
+  border-color: var(--color-muted);
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+.input::placeholder {
+  color: var(--color-muted);
+}
+
+/* ---------- 4. Page layout ---------- */
+
+/* Two columns: fixed sidebar, flexible dashboard */
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  min-height: 100vh;
+}
+
+/* ---------- 5. Sidebar ---------- */
+
+/* Stays in place while the dashboard scrolls */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding: var(--space-24) var(--space-16);
+  border-right: 1px solid var(--color-border);
+}
+
+.app-name {
+  padding: 0 var(--space-12);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.nav-item {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.nav-item:hover {
+  background: var(--color-hover);
+}
+
+/* The view currently shown in the dashboard */
+.nav-item.active {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--weight-semibold);
+}
+
+.nav-heading {
+  margin: var(--space-24) 0 var(--space-8);
+  padding: 0 var(--space-12);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- 6. Dashboard ---------- */
+
+.dashboard {
+  min-width: 0;
+  padding: var(--space-32);
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.view-heading {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+}
+
+.note-count {
+  color: var(--color-muted);
+}
+
+/* One short line shown when there is nothing to list */
+.empty-message {
+  padding: var(--space-32) 0;
+  color: var(--color-muted);
+}
