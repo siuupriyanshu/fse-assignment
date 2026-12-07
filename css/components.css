@@ -1,0 +1,237 @@
+/*
+ * components.css
+ * Styles for individual UI pieces: note list, editor, preview,
+ * wiki links, backlinks, save status, and the confirm dialog.
+ * Depends on: themes.css (colour variables), base.css (.btn, .hidden).
+ */
+
+/* ---------- Sidebar ---------- */
+
+.search-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.note-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.note-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.note-item:hover {
+  background: var(--accent-soft);
+}
+
+/* The note currently open in the editor */
+.note-item.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.note-item-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-item-title {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note-item-date {
+  display: block;
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+
+.note-item-delete {
+  border: none;
+  background: none;
+  padding: 0 6px;
+  font-size: 1.1em;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.note-item:hover .note-item-delete,
+.note-item.active .note-item-delete,
+.note-item-delete:focus-visible {
+  opacity: 0.8;
+}
+
+/* ---------- Editor ---------- */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 16px;
+  gap: 8px;
+}
+
+.note-title {
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  padding: 4px 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.note-content {
+  flex: 1;
+  min-height: 300px;
+  resize: none;
+  border: none;
+  background: none;
+  padding: 4px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.note-title:focus,
+.note-content:focus {
+  outline: none;
+}
+
+.empty-state {
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Preview ---------- */
+
+.preview {
+  flex: 1;
+  padding: 16px 24px;
+}
+
+.preview h1,
+.preview h2,
+.preview h3 {
+  line-height: 1.25;
+  margin: 1em 0 0.4em;
+}
+
+.preview h1:first-child,
+.preview h2:first-child,
+.preview h3:first-child {
+  margin-top: 0;
+}
+
+.preview code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+}
+
+.preview ul {
+  padding-left: 1.4em;
+}
+
+/* Wiki links: [[Note Name]] */
+.wikilink {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+
+.wikilink:hover {
+  background: var(--accent-soft);
+}
+
+/* Link to a note that doesn't exist yet: dashed and a different colour */
+.wikilink.missing {
+  color: var(--link-missing);
+  border-bottom: 1px dashed var(--link-missing);
+}
+
+/* ---------- Backlinks ---------- */
+
+.backlinks {
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.backlinks-heading {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.backlinks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.backlinks-list li {
+  padding: 2px 0;
+}
+
+/* ---------- Save status ---------- */
+
+.save-status {
+  font-size: 0.85em;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.save-status.visible {
+  opacity: 1;
+}
+
+.save-status.error {
+  color: var(--danger);
+}
+
+/* ---------- Confirm dialog ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay);
+}
+
+.dialog {
+  width: min(360px, 90vw);
+  padding: 20px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.dialog p {
+  margin: 0 0 16px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

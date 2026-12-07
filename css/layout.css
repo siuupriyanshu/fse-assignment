@@ -1,0 +1,84 @@
+/*
+ * layout.css
+ * Page structure: top bar and the three-pane grid
+ * (sidebar | editor | preview). Stacks the panes on narrow screens.
+ * Depends on: themes.css (colour variables).
+ */
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.logo {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* The status text sits between the logo and the theme button */
+.save-status {
+  margin-left: auto;
+}
+
+/* Three-pane grid that fills the rest of the window */
+.app {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 220px 1fr 1fr;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.pane {
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.editor-pane {
+  border-right: 1px solid var(--border);
+}
+
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Narrow screens: one column, panes stacked top to bottom */
+@media (max-width: 800px) {
+  .app {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar,
+  .editor-pane {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar {
+    max-height: 240px;
+  }
+
+  .pane {
+    overflow-y: visible;
+  }
+}
