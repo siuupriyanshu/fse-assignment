@@ -3,7 +3,7 @@
  * Starts the app and connects user actions to the code: every event
  * listener is registered here.
  * Depends on: notes.js (createNote, updateNote, deleteNote, togglePin,
- *             toggleFavorite, getVisibleNotes),
+ *             toggleFavorite, archiveNote, getVisibleNotes),
  *             ui.js (els, renderNotes, the editor and confirm functions).
  *
  * Every handler follows the same pattern: change the data, then call
@@ -58,6 +58,8 @@ function handleGridClick(event) {
     togglePin(id);
   } else if (action === 'favorite') {
     toggleFavorite(id);
+  } else if (action === 'archive') {
+    archiveNote(id);
   } else if (action === 'delete') {
     openConfirm(id);
     return;

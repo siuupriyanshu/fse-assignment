@@ -34,7 +34,8 @@ const els = {
 
 // ---------- UI state ----------
 
-// Which sidebar item is selected: "all", "favorites" or a category name.
+// Which sidebar item is selected: "all", "favorites", "archive" or a
+// category name.
 let currentView = 'all';
 
 // The text typed in the search box.
@@ -76,6 +77,9 @@ function getViewTitle(view) {
   if (view === 'favorites') {
     return 'Favorites';
   }
+  if (view === 'archive') {
+    return 'Archive';
+  }
   return view; // a category name
 }
 
@@ -89,6 +93,9 @@ function getEmptyMessage() {
   }
   if (currentView === 'favorites') {
     return 'No favorites yet.';
+  }
+  if (currentView === 'archive') {
+    return 'Nothing archived.';
   }
   return 'No notes in ' + currentView + ' yet.';
 }
@@ -181,6 +188,11 @@ function createNoteCard(note) {
     note.favorite ? 'star-filled' : 'star',
     note.favorite ? 'Remove from favorites' : 'Add to favorites',
     note.favorite));
+  actions.appendChild(createActionButton(
+    'archive',
+    note.archived ? 'unarchive' : 'archive',
+    note.archived ? 'Unarchive' : 'Archive',
+    false));
   actions.appendChild(createActionButton('delete', 'trash', 'Delete', false));
   footer.appendChild(actions);
 

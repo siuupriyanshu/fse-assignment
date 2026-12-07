@@ -100,6 +100,15 @@ function toggleFavorite(id) {
   }
 }
 
+// Move a note to the archive, or bring it back if it is already there.
+// Archived notes are kept, but hidden from every view except Archive.
+function archiveNote(id) {
+  const note = findNote(id);
+  if (note) {
+    note.archived = !note.archived;
+  }
+}
+
 // Remove a note for good.
 function deleteNote(id) {
   notes = notes.filter(function (note) {
@@ -123,9 +132,16 @@ function searchNotes(list, query) {
 }
 
 // Keep only the notes that belong in a sidebar view. `view` is "all",
-// "favorites" or a category name such as "Study".
+// "favorites", "archive" or a category name such as "Study".
+// Archived notes appear only in the Archive view.
 function filterNotes(list, view) {
   return list.filter(function (note) {
+    if (view === 'archive') {
+      return note.archived;
+    }
+    if (note.archived) {
+      return false;
+    }
     if (view === 'all') {
       return true;
     }
