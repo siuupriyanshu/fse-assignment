@@ -2,7 +2,8 @@
  * script.js
  * Starts the app and connects user actions to the code: every event
  * listener is registered here.
- * Depends on: notes.js (createNote, updateNote, deleteNote),
+ * Depends on: notes.js (createNote, updateNote, deleteNote, togglePin,
+ *             toggleFavorite, getVisibleNotes),
  *             ui.js (els, renderNotes, the editor and confirm functions).
  *
  * Every handler follows the same pattern: change the data, then call
@@ -53,11 +54,22 @@ function handleGridClick(event) {
   const button = event.target.closest('[data-action]');
   const action = button ? button.dataset.action : 'open';
 
-  if (action === 'delete') {
+  if (action === 'pin') {
+    togglePin(id);
+  } else if (action === 'favorite') {
+    toggleFavorite(id);
+  } else if (action === 'delete') {
     openConfirm(id);
+    return;
   } else {
     editNote(id); // a click anywhere else on the card opens it
+    return;
   }
+
+  // A toggle changed the note: redraw, then put focus back on the same
+  // button (the redraw replaced it with a new element).
+  renderNotes();
+  focusCard(id, action);
 }
 
 // Close the editor without saving and put keyboard focus back where it

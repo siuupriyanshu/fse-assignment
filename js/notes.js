@@ -84,6 +84,22 @@ function updateNote(id, details) {
   return note;
 }
 
+// Pin a note to the top of the dashboard, or unpin it.
+function togglePin(id) {
+  const note = findNote(id);
+  if (note) {
+    note.pinned = !note.pinned;
+  }
+}
+
+// Add a note to the favorites, or remove it.
+function toggleFavorite(id) {
+  const note = findNote(id);
+  if (note) {
+    note.favorite = !note.favorite;
+  }
+}
+
 // Remove a note for good.
 function deleteNote(id) {
   notes = notes.filter(function (note) {
@@ -106,21 +122,27 @@ function searchNotes(list, query) {
   });
 }
 
-// Keep only the notes that belong in a sidebar view. `view` is "all" or
-// a category name such as "Study".
+// Keep only the notes that belong in a sidebar view. `view` is "all",
+// "favorites" or a category name such as "Study".
 function filterNotes(list, view) {
   return list.filter(function (note) {
     if (view === 'all') {
       return true;
     }
+    if (view === 'favorites') {
+      return note.favorite;
+    }
     return note.category === view;
   });
 }
 
-// Put notes in display order: newest first. slice() copies the list
-// first, so the original array keeps its order.
+// Put notes in display order: pinned notes first, then newest first.
+// slice() copies the list first, so the original array keeps its order.
 function sortNotes(list) {
   return list.slice().sort(function (a, b) {
+    if (a.pinned !== b.pinned) {
+      return a.pinned ? -1 : 1;
+    }
     return (b.createdAt - a.createdAt) || (b.id - a.id);
   });
 }

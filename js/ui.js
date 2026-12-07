@@ -34,7 +34,7 @@ const els = {
 
 // ---------- UI state ----------
 
-// Which sidebar item is selected: "all" or a category name.
+// Which sidebar item is selected: "all", "favorites" or a category name.
 let currentView = 'all';
 
 // The text typed in the search box.
@@ -70,7 +70,13 @@ function formatCount(count) {
 
 // The dashboard heading for a view.
 function getViewTitle(view) {
-  return view === 'all' ? 'My Notes' : view;
+  if (view === 'all') {
+    return 'My Notes';
+  }
+  if (view === 'favorites') {
+    return 'Favorites';
+  }
+  return view; // a category name
 }
 
 // The one-line message shown when the current view has no cards.
@@ -80,6 +86,9 @@ function getEmptyMessage() {
   }
   if (currentView === 'all') {
     return 'No notes yet. Create your first one.';
+  }
+  if (currentView === 'favorites') {
+    return 'No favorites yet.';
   }
   return 'No notes in ' + currentView + ' yet.';
 }
@@ -105,13 +114,18 @@ function renderSidebar() {
 // Build one small icon button for a card. `action` is stored in
 // data-action so the single click listener on the grid knows what was
 // clicked. The label is used for screen readers and as the tooltip.
-function createActionButton(action, icon, label) {
+// `isOn` marks a switched-on toggle (pinned, favorite), which stays
+// visible even when the card is not hovered.
+function createActionButton(action, icon, label, isOn) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'icon-btn';
   button.dataset.action = action;
   button.title = label;
   button.setAttribute('aria-label', label);
+  if (isOn) {
+    button.classList.add('is-on');
+  }
 
   const image = document.createElement('img');
   image.src = 'assets/icons/' + icon + '.svg';
@@ -157,7 +171,17 @@ function createNoteCard(note) {
 
   const actions = document.createElement('div');
   actions.className = 'note-card-actions';
-  actions.appendChild(createActionButton('delete', 'trash', 'Delete'));
+  actions.appendChild(createActionButton(
+    'pin',
+    note.pinned ? 'pin-filled' : 'pin',
+    note.pinned ? 'Unpin' : 'Pin to top',
+    note.pinned));
+  actions.appendChild(createActionButton(
+    'favorite',
+    note.favorite ? 'star-filled' : 'star',
+    note.favorite ? 'Remove from favorites' : 'Add to favorites',
+    note.favorite));
+  actions.appendChild(createActionButton('delete', 'trash', 'Delete', false));
   footer.appendChild(actions);
 
   card.appendChild(body);

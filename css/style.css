@@ -556,8 +556,10 @@ select {
   height: 16px;
 }
 
+/* A switched-on pin or favorite stays visible as a quiet marker */
 .note-card:hover .icon-btn,
-.note-card:focus-within .icon-btn {
+.note-card:focus-within .icon-btn,
+.icon-btn.is-on {
   opacity: 1;
 }
 
