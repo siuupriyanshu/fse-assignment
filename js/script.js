@@ -2,8 +2,11 @@
  * script.js
  * Starts the app and connects user actions to the code: every event
  * listener is registered here.
- * Depends on: notes.js (createNote), ui.js (els, renderNotes, openEditor,
- *             closeEditor, readEditor, updateWordCount).
+ * Depends on: notes.js (createNote, updateNote, deleteNote),
+ *             ui.js (els, renderNotes, the editor and confirm functions).
+ *
+ * Every handler follows the same pattern: change the data, then call
+ * renderNotes() to redraw the dashboard from the notes array.
  */
 
 // "Create Note" button: open an empty editor.
@@ -11,18 +14,45 @@ function handleCreateClick() {
   openEditor(null);
 }
 
-// Close the editor without saving and put keyboard focus back on the page.
+// One click listener for the whole card grid (event delegation). Cards
+// are created and destroyed all the time, so instead of giving each one
+// its own listener, the grid catches the click and closest() works out
+// which card and which button it landed on.
+function handleGridClick(event) {
+  const card = event.target.closest('.note-card');
+  if (!card) {
+    return;
+  }
+  const id = Number(card.dataset.id);
+  const button = event.target.closest('[data-action]');
+  const action = button ? button.dataset.action : 'open';
+
+  if (action === 'delete') {
+    openConfirm(id);
+  } else {
+    editNote(id); // a click anywhere else on the card opens it
+  }
+}
+
+// Close the editor without saving and put keyboard focus back where it
+// was: on the note's card, or on Create Note for a new note.
 function cancelEditor() {
+  const id = editingId;
   closeEditor();
-  els.createBtn.focus();
+  focusCard(id);
 }
 
 // Save button (or Enter in the title): the form's submit event.
-// Creates the note, closes the editor and redraws the dashboard.
+// Creates or updates the note, closes the editor and redraws the dashboard.
 function handleEditorSubmit(event) {
   event.preventDefault(); // stop the browser from reloading the page
 
-  const note = createNote(readEditor());
+  let note;
+  if (editingId === null) {
+    note = createNote(readEditor());
+  } else {
+    note = updateNote(editingId, readEditor());
+  }
   closeEditor();
   renderNotes();
   focusCard(note.id);
@@ -37,14 +67,60 @@ function handleEditorBackdrop(event) {
   }
 }
 
+// Delete button inside the editor: ask first.
+function handleEditorDelete() {
+  openConfirm(editingId);
+}
+
+// Answer "Cancel" in the delete dialog: close it and return focus.
+function cancelConfirm() {
+  const id = pendingDeleteId;
+  closeConfirm();
+  if (isEditorOpen()) {
+    els.editorDelete.focus();
+  } else {
+    focusCard(id, 'delete');
+  }
+}
+
+// Buttons in the delete dialog.
+function handleConfirmClick(event) {
+  const button = event.target.closest('[data-action]');
+  if (!button) {
+    return;
+  }
+
+  if (button.dataset.action === 'confirm-delete') {
+    deleteNote(pendingDeleteId);
+    closeConfirm();
+    closeEditor(); // in case the deleted note was open in the editor
+    renderNotes();
+    els.createBtn.focus();
+  } else {
+    cancelConfirm();
+  }
+}
+
+// Pressing the mouse on the delete dialog's backdrop cancels it.
+function handleConfirmBackdrop(event) {
+  if (event.target === els.confirmOverlay) {
+    cancelConfirm();
+  }
+}
+
 // Typing in the content box updates the word counter.
 function handleContentInput() {
   updateWordCount();
 }
 
-// Escape closes the editor.
+// Escape closes whatever is on top: the delete dialog first, then the editor.
 function handleKeydown(event) {
-  if (event.key === 'Escape' && isEditorOpen()) {
+  if (event.key !== 'Escape') {
+    return;
+  }
+  if (isConfirmOpen()) {
+    cancelConfirm();
+  } else if (isEditorOpen()) {
     cancelEditor();
   }
 }
@@ -52,7 +128,11 @@ function handleKeydown(event) {
 // Attach every listener once, at startup.
 function registerEventListeners() {
   els.createBtn.addEventListener('click', handleCreateClick);
+  els.noteGrid.addEventListener('click', handleGridClick);
   els.editorForm.addEventListener('submit', handleEditorSubmit);
+  els.editorDelete.addEventListener('click', handleEditorDelete);
+  els.confirmOverlay.addEventListener('click', handleConfirmClick);
+  els.confirmOverlay.addEventListener('mousedown', handleConfirmBackdrop);
   els.editorCancel.addEventListener('click', cancelEditor);
   els.editorOverlay.addEventListener('mousedown', handleEditorBackdrop);
   els.contentInput.addEventListener('input', handleContentInput);

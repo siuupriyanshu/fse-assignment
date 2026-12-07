@@ -1,8 +1,9 @@
 /*
  * ui.js
  * The display layer: everything that draws on the page. It renders the
- * note cards and runs the note editor (open, close, word counter).
- * Depends on: notes.js (notes, CATEGORIES, sortNotes).
+ * note cards and runs the note editor (open, close, word counter) and
+ * the delete confirmation.
+ * Depends on: notes.js (notes, CATEGORIES, findNote, sortNotes).
  */
 
 // Page elements, looked up once. The scripts load at the end of <body>,
@@ -24,13 +25,18 @@ const els = {
   pinnedInput: document.querySelector('#note-pinned'),
   favoriteInput: document.querySelector('#note-favorite'),
   editorDelete: document.querySelector('#editor-delete'),
-  editorCancel: document.querySelector('#editor-cancel')
+  editorCancel: document.querySelector('#editor-cancel'),
+  confirmOverlay: document.querySelector('#confirm-overlay'),
+  confirmMessage: document.querySelector('#confirm-message')
 };
 
 // ---------- UI state ----------
 
 // Id of the note open in the editor, or null when writing a new note.
 let editingId = null;
+
+// Id of the note waiting for "Delete?" to be answered, or null.
+let pendingDeleteId = null;
 
 // ---------- Dashboard ----------
 
@@ -52,6 +58,24 @@ function formatCount(count) {
     return 'No notes';
   }
   return count === 1 ? '1 note' : count + ' notes';
+}
+
+// Build one small icon button for a card. `action` is stored in
+// data-action so the single click listener on the grid knows what was
+// clicked. The label is used for screen readers and as the tooltip.
+function createActionButton(action, icon, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'icon-btn';
+  button.dataset.action = action;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+
+  const image = document.createElement('img');
+  image.src = 'assets/icons/' + icon + '.svg';
+  image.alt = ''; // decorative: the button's label already says what it does
+  button.appendChild(image);
+  return button;
 }
 
 // Build the card for one note. All text is set with textContent, so
@@ -89,6 +113,11 @@ function createNoteCard(note) {
   meta.textContent = note.category + ' · ' + formatDate(note.createdAt);
   footer.appendChild(meta);
 
+  const actions = document.createElement('div');
+  actions.className = 'note-card-actions';
+  actions.appendChild(createActionButton('delete', 'trash', 'Delete'));
+  footer.appendChild(actions);
+
   card.appendChild(body);
   card.appendChild(footer);
   return card;
@@ -109,12 +138,14 @@ function renderNotes() {
   els.emptyMessage.classList.toggle('hidden', visible.length > 0);
 }
 
-// Move keyboard focus to a note's card, or to the Create Note button if
-// that card is not on screen.
-function focusCard(id) {
-  const body = els.noteGrid.querySelector('.note-card[data-id="' + id + '"] .note-card-body');
-  if (body) {
-    body.focus();
+// Move keyboard focus to one button on a note's card ("open" is the card
+// itself), or to the Create Note button if that card is not on screen.
+// Used after a redraw, because redrawing replaces the focused element.
+function focusCard(id, action) {
+  const button = els.noteGrid.querySelector(
+    '.note-card[data-id="' + id + '"] [data-action="' + (action || 'open') + '"]');
+  if (button) {
+    button.focus();
   } else {
     els.createBtn.focus();
   }
@@ -156,6 +187,14 @@ function openEditor(note) {
   els.titleInput.focus();
 }
 
+// Open an existing note in the editor.
+function editNote(id) {
+  const note = findNote(id);
+  if (note) {
+    openEditor(note);
+  }
+}
+
 // Collect what the user entered in the editor as one object.
 function readEditor() {
   return {
@@ -174,6 +213,37 @@ function closeEditor() {
   els.editorOverlay.classList.add('hidden');
   els.app.inert = false;
 }
+
+// ---------- Delete confirmation ----------
+
+// Is the "Delete?" dialog on screen right now?
+function isConfirmOpen() {
+  return !els.confirmOverlay.classList.contains('hidden');
+}
+
+// Ask the user to confirm deleting a note.
+function openConfirm(id) {
+  const note = findNote(id);
+  if (!note) {
+    return;
+  }
+  pendingDeleteId = id;
+  els.confirmMessage.textContent = 'Delete "' + note.title + '"? This cannot be undone.';
+  els.confirmOverlay.classList.remove('hidden');
+  els.app.inert = true;
+  els.editorOverlay.inert = true; // the editor may be open underneath
+  els.confirmOverlay.querySelector('[data-action="cancel"]').focus();
+}
+
+// Hide the "Delete?" dialog.
+function closeConfirm() {
+  pendingDeleteId = null;
+  els.confirmOverlay.classList.add('hidden');
+  els.editorOverlay.inert = false;
+  els.app.inert = isEditorOpen();
+}
+
+// ---------- Word counter ----------
 
 // Count the words in a piece of text. Words are separated by any amount
 // of spaces or line breaks.

@@ -132,6 +132,18 @@
     </form>
   </div>
 
+  <!-- In-page delete confirmation, used instead of the browser's confirm() -->
+  <div id="confirm-overlay" class="overlay overlay-top hidden">
+    <div class="modal modal-small" role="alertdialog" aria-modal="true"
+         aria-labelledby="confirm-message">
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button class="btn modal-actions-end" type="button" data-action="cancel">Cancel</button>
+        <button class="btn btn-danger" type="button" data-action="confirm-delete">Delete</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts load in dependency order. No ES modules, so the app works
        when index.html is opened straight from disk. -->
   <script src="js/notes.js"></script>

@@ -69,6 +69,28 @@ function createNote(details) {
   return note;
 }
 
+// Replace an existing note's values with the editor's values.
+function updateNote(id, details) {
+  const note = findNote(id);
+  if (!note) {
+    return null;
+  }
+  note.title = cleanTitle(details.title);
+  note.content = details.content || '';
+  note.category = pickCategory(details.category);
+  note.color = pickColor(details.color);
+  note.pinned = Boolean(details.pinned);
+  note.favorite = Boolean(details.favorite);
+  return note;
+}
+
+// Remove a note for good.
+function deleteNote(id) {
+  notes = notes.filter(function (note) {
+    return note.id !== id;
+  });
+}
+
 // ---------- Reading notes ----------
 
 // Put notes in display order: newest first. slice() copies the list
