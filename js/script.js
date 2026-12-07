@@ -14,6 +14,32 @@ function handleCreateClick() {
   openEditor(null);
 }
 
+// One click listener for the whole sidebar navigation (event delegation):
+// each button's data-view says which view to show.
+function handleNavClick(event) {
+  const item = event.target.closest('.nav-item');
+  if (!item) {
+    return;
+  }
+  currentView = item.dataset.view;
+  renderNotes();
+}
+
+// The dashboard is filtered while the user types in the search box.
+function handleSearchInput() {
+  searchText = els.searchInput.value;
+  renderNotes();
+}
+
+// After saving, make sure the saved note is on screen. If the current
+// view or search would hide it, go back to All Notes with no search.
+function showNote(note) {
+  if (!getVisibleNotes(currentView, searchText).includes(note)) {
+    currentView = 'all';
+    searchText = '';
+  }
+}
+
 // One click listener for the whole card grid (event delegation). Cards
 // are created and destroyed all the time, so instead of giving each one
 // its own listener, the grid catches the click and closest() works out
@@ -53,6 +79,7 @@ function handleEditorSubmit(event) {
   } else {
     note = updateNote(editingId, readEditor());
   }
+  showNote(note);
   closeEditor();
   renderNotes();
   focusCard(note.id);
@@ -128,6 +155,8 @@ function handleKeydown(event) {
 // Attach every listener once, at startup.
 function registerEventListeners() {
   els.createBtn.addEventListener('click', handleCreateClick);
+  els.navigation.addEventListener('click', handleNavClick);
+  els.searchInput.addEventListener('input', handleSearchInput);
   els.noteGrid.addEventListener('click', handleGridClick);
   els.editorForm.addEventListener('submit', handleEditorSubmit);
   els.editorDelete.addEventListener('click', handleEditorDelete);

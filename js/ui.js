@@ -3,13 +3,15 @@
  * The display layer: everything that draws on the page. It renders the
  * note cards and runs the note editor (open, close, word counter) and
  * the delete confirmation.
- * Depends on: notes.js (notes, CATEGORIES, findNote, sortNotes).
+ * Depends on: notes.js (notes, CATEGORIES, findNote, getVisibleNotes).
  */
 
 // Page elements, looked up once. The scripts load at the end of <body>,
 // so every element already exists when this runs.
 const els = {
   app: document.querySelector('#app'),
+  searchInput: document.querySelector('#search-input'),
+  navigation: document.querySelector('#navigation'),
   viewHeading: document.querySelector('#view-heading'),
   noteCount: document.querySelector('#note-count'),
   createBtn: document.querySelector('#create-note-btn'),
@@ -31,6 +33,12 @@ const els = {
 };
 
 // ---------- UI state ----------
+
+// Which sidebar item is selected: "all" or a category name.
+let currentView = 'all';
+
+// The text typed in the search box.
+let searchText = '';
 
 // Id of the note open in the editor, or null when writing a new note.
 let editingId = null;
@@ -58,6 +66,40 @@ function formatCount(count) {
     return 'No notes';
   }
   return count === 1 ? '1 note' : count + ' notes';
+}
+
+// The dashboard heading for a view.
+function getViewTitle(view) {
+  return view === 'all' ? 'My Notes' : view;
+}
+
+// The one-line message shown when the current view has no cards.
+function getEmptyMessage() {
+  if (searchText.trim() !== '') {
+    return 'No notes match "' + searchText.trim() + '".';
+  }
+  if (currentView === 'all') {
+    return 'No notes yet. Create your first one.';
+  }
+  return 'No notes in ' + currentView + ' yet.';
+}
+
+// Highlight the selected sidebar item and keep the search box in step
+// with the search text.
+function renderSidebar() {
+  els.navigation.querySelectorAll('.nav-item').forEach(function (item) {
+    const isActive = item.dataset.view === currentView;
+    item.classList.toggle('active', isActive);
+    if (isActive) {
+      item.setAttribute('aria-current', 'page');
+    } else {
+      item.removeAttribute('aria-current');
+    }
+  });
+
+  if (els.searchInput.value !== searchText) {
+    els.searchInput.value = searchText;
+  }
 }
 
 // Build one small icon button for a card. `action` is stored in
@@ -123,11 +165,14 @@ function createNoteCard(note) {
   return card;
 }
 
-// Redraw the dashboard from the notes array: heading count, cards and
-// the empty message. Called after every change to the notes.
+// Redraw the page from the notes array and the UI state: sidebar
+// highlight, heading, count, cards and the empty message. Called after
+// every change.
 function renderNotes() {
-  const visible = sortNotes(notes);
+  const visible = getVisibleNotes(currentView, searchText);
 
+  renderSidebar();
+  els.viewHeading.textContent = getViewTitle(currentView);
   els.noteCount.textContent = formatCount(visible.length);
 
   clearChildren(els.noteGrid);
@@ -135,6 +180,7 @@ function renderNotes() {
     els.noteGrid.appendChild(createNoteCard(note));
   });
 
+  els.emptyMessage.textContent = getEmptyMessage();
   els.emptyMessage.classList.toggle('hidden', visible.length > 0);
 }
 
@@ -173,7 +219,9 @@ function openEditor(note) {
   els.editorHeading.textContent = note ? 'Edit note' : 'New note';
   els.titleInput.value = note ? note.title : '';
   els.contentInput.value = note ? note.content : '';
-  els.categorySelect.value = note ? note.category : CATEGORIES[0];
+  // A new note starts in the category being viewed, if there is one.
+  const startCategory = CATEGORIES.includes(currentView) ? currentView : CATEGORIES[0];
+  els.categorySelect.value = note ? note.category : startCategory;
   setEditorColor(note ? note.color : 'none');
   els.pinnedInput.checked = note ? note.pinned : false;
   els.favoriteInput.checked = note ? note.favorite : false;

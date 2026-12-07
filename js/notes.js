@@ -93,10 +93,40 @@ function deleteNote(id) {
 
 // ---------- Reading notes ----------
 
+// Keep only the notes whose title or content contains the search text,
+// ignoring upper and lower case. An empty search keeps everything.
+function searchNotes(list, query) {
+  const text = query.trim().toLowerCase();
+  if (text === '') {
+    return list;
+  }
+  return list.filter(function (note) {
+    return note.title.toLowerCase().includes(text) ||
+      note.content.toLowerCase().includes(text);
+  });
+}
+
+// Keep only the notes that belong in a sidebar view. `view` is "all" or
+// a category name such as "Study".
+function filterNotes(list, view) {
+  return list.filter(function (note) {
+    if (view === 'all') {
+      return true;
+    }
+    return note.category === view;
+  });
+}
+
 // Put notes in display order: newest first. slice() copies the list
 // first, so the original array keeps its order.
 function sortNotes(list) {
   return list.slice().sort(function (a, b) {
     return (b.createdAt - a.createdAt) || (b.id - a.id);
   });
+}
+
+// The notes to show on the dashboard: filter by view, then search inside
+// that view, then sort.
+function getVisibleNotes(view, query) {
+  return sortNotes(searchNotes(filterNotes(notes, view), query));
 }
