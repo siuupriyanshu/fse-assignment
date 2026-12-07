@@ -2,7 +2,8 @@
  * script.js
  * Starts the app and connects user actions to the code: every event
  * listener is registered here.
- * Depends on: ui.js (els, openEditor, closeEditor, updateWordCount).
+ * Depends on: notes.js (createNote), ui.js (els, renderNotes, openEditor,
+ *             closeEditor, readEditor, updateWordCount).
  */
 
 // "Create Note" button: open an empty editor.
@@ -17,9 +18,14 @@ function cancelEditor() {
 }
 
 // Save button (or Enter in the title): the form's submit event.
+// Creates the note, closes the editor and redraws the dashboard.
 function handleEditorSubmit(event) {
   event.preventDefault(); // stop the browser from reloading the page
-  cancelEditor();
+
+  const note = createNote(readEditor());
+  closeEditor();
+  renderNotes();
+  focusCard(note.id);
 }
 
 // Pressing the mouse on the dark backdrop closes the editor. mousedown is
@@ -56,6 +62,7 @@ function registerEventListeners() {
 // Entry point.
 function startApp() {
   registerEventListeners();
+  renderNotes();
 }
 
 startApp();

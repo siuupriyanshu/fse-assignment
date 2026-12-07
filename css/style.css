@@ -12,6 +12,7 @@
  *   6. Dashboard
  *   7. Note colors
  *   8. Modal and note editor
+ *   9. Note cards
  */
 
 /* ---------- 1. Design tokens ----------
@@ -441,4 +442,79 @@ select {
 /* Pushes Cancel and Save to the right, away from Delete */
 .modal-actions-end {
   margin-left: auto;
+}
+
+/* ---------- 9. Note cards ---------- */
+
+/* As many columns as fit, each at least 260px wide */
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-16);
+}
+
+/* The background color comes from the .color-* class */
+.note-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.note-card:hover {
+  border-color: var(--color-muted);
+}
+
+/* The clickable part of the card: title and preview */
+.note-card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-16) var(--space-16) var(--space-12);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-card-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* Show at most three lines of the content, then "..." */
+.note-card-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.note-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--control-height);
+  padding: 0 var(--space-8) var(--space-8) var(--space-16);
+}
+
+.note-card-meta {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
