@@ -13,6 +13,7 @@
  *   7. Note colors
  *   8. Modal and note editor
  *   9. Note cards
+ *  10. Status message
  */
 
 /* ---------- 1. Design tokens ----------
@@ -565,4 +566,21 @@ select {
 
 .icon-btn:hover {
   background: var(--color-hover);
+}
+
+/* ---------- 10. Status message ---------- */
+
+/* A small bar at the bottom of the screen, used for errors only */
+.status {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-24);
+  z-index: 30;
+  transform: translateX(-50%);
+  max-width: calc(100% - var(--space-32));
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-surface);
+  animation: fade-in var(--transition);
 }

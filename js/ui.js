@@ -2,7 +2,7 @@
  * ui.js
  * The display layer: everything that draws on the page. It renders the
  * note cards and runs the note editor (open, close, word counter) and
- * the delete confirmation.
+ * the delete confirmation, and shows status messages.
  * Depends on: notes.js (notes, CATEGORIES, findNote, getVisibleNotes).
  */
 
@@ -29,7 +29,8 @@ const els = {
   editorDelete: document.querySelector('#editor-delete'),
   editorCancel: document.querySelector('#editor-cancel'),
   confirmOverlay: document.querySelector('#confirm-overlay'),
-  confirmMessage: document.querySelector('#confirm-message')
+  confirmMessage: document.querySelector('#confirm-message'),
+  status: document.querySelector('#status')
 };
 
 // ---------- UI state ----------
@@ -345,4 +346,20 @@ function updateWordCount() {
   els.wordCount.textContent =
     words + (words === 1 ? ' word' : ' words') + ' · ' +
     characters + (characters === 1 ? ' character' : ' characters');
+}
+
+// ---------- Status message ----------
+
+// Timer that hides the status message again.
+let statusTimer = null;
+
+// Show a short message at the bottom of the screen for a few seconds.
+function showStatus(message) {
+  els.status.textContent = message;
+  els.status.classList.remove('hidden');
+
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(function () {
+    els.status.classList.add('hidden');
+  }, 4000);
 }

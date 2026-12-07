@@ -2,13 +2,23 @@
  * script.js
  * Starts the app and connects user actions to the code: every event
  * listener is registered here.
- * Depends on: notes.js (createNote, updateNote, deleteNote, togglePin,
- *             toggleFavorite, archiveNote, getVisibleNotes),
+ * Depends on: notes.js (initNotes, saveNotes, createNote, updateNote,
+ *             deleteNote, togglePin, toggleFavorite, archiveNote,
+ *             getVisibleNotes),
  *             ui.js (els, renderNotes, the editor and confirm functions).
  *
- * Every handler follows the same pattern: change the data, then call
- * renderNotes() to redraw the dashboard from the notes array.
+ * Every handler follows the same pattern: change the data, save it, then
+ * call renderNotes() to redraw the dashboard from the notes array.
  */
+
+// Save the notes and redraw. Used after every change to a note, so
+// nothing is lost when the page is refreshed.
+function saveAndRender() {
+  if (!saveNotes()) {
+    showStatus('Could not save. Your browser storage is full or blocked.');
+  }
+  renderNotes();
+}
 
 // "Create Note" button: open an empty editor.
 function handleCreateClick() {
@@ -68,9 +78,9 @@ function handleGridClick(event) {
     return;
   }
 
-  // A toggle changed the note: redraw, then put focus back on the same
-  // button (the redraw replaced it with a new element).
-  renderNotes();
+  // A toggle changed the note: save, redraw, then put focus back on the
+  // same button (the redraw replaced it with a new element).
+  saveAndRender();
   focusCard(id, action);
 }
 
@@ -95,7 +105,7 @@ function handleEditorSubmit(event) {
   }
   showNote(note);
   closeEditor();
-  renderNotes();
+  saveAndRender();
   focusCard(note.id);
 }
 
@@ -135,7 +145,7 @@ function handleConfirmClick(event) {
     deleteNote(pendingDeleteId);
     closeConfirm();
     closeEditor(); // in case the deleted note was open in the editor
-    renderNotes();
+    saveAndRender();
     els.createBtn.focus();
   } else {
     cancelConfirm();
@@ -182,8 +192,9 @@ function registerEventListeners() {
   document.addEventListener('keydown', handleKeydown);
 }
 
-// Entry point.
+// Entry point: load the notes, connect the events, draw the page.
 function startApp() {
+  initNotes();
   registerEventListeners();
   renderNotes();
 }
