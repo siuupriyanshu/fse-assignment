@@ -52,5 +52,89 @@
 
   </div>
 
+  <!-- Area 3: note editor, a modal used for both new and existing notes -->
+  <div id="editor-overlay" class="overlay hidden">
+    <form id="editor-form" class="modal" role="dialog" aria-modal="true"
+          aria-labelledby="editor-heading" autocomplete="off">
+      <h2 id="editor-heading" class="modal-heading">New note</h2>
+
+      <label class="visually-hidden" for="note-title">Title</label>
+      <input id="note-title" class="input editor-title" type="text" placeholder="Title">
+
+      <label class="visually-hidden" for="note-content">Content</label>
+      <textarea id="note-content" class="input editor-content"
+                placeholder="Write your note..."></textarea>
+      <p id="word-count" class="word-count">0 words · 0 characters</p>
+
+      <div class="editor-options">
+        <div class="field">
+          <label class="field-label" for="note-category">Category</label>
+          <select id="note-category" class="input">
+            <option value="Personal">Personal</option>
+            <option value="Study">Study</option>
+            <option value="Work">Work</option>
+          </select>
+        </div>
+
+        <!-- Color swatches are radio buttons, so only one can be chosen
+             and the arrow keys move between them -->
+        <div class="field" role="radiogroup" aria-labelledby="color-label">
+          <span id="color-label" class="field-label">Color</span>
+          <div class="swatches">
+            <label class="swatch" title="No color">
+              <input type="radio" name="color" value="none" checked>
+              <span class="swatch-dot color-none"></span>
+              <span class="visually-hidden">No color</span>
+            </label>
+            <label class="swatch" title="Yellow">
+              <input type="radio" name="color" value="yellow">
+              <span class="swatch-dot color-yellow"></span>
+              <span class="visually-hidden">Yellow</span>
+            </label>
+            <label class="swatch" title="Green">
+              <input type="radio" name="color" value="green">
+              <span class="swatch-dot color-green"></span>
+              <span class="visually-hidden">Green</span>
+            </label>
+            <label class="swatch" title="Blue">
+              <input type="radio" name="color" value="blue">
+              <span class="swatch-dot color-blue"></span>
+              <span class="visually-hidden">Blue</span>
+            </label>
+            <label class="swatch" title="Pink">
+              <input type="radio" name="color" value="pink">
+              <span class="swatch-dot color-pink"></span>
+              <span class="visually-hidden">Pink</span>
+            </label>
+            <label class="swatch" title="Purple">
+              <input type="radio" name="color" value="purple">
+              <span class="swatch-dot color-purple"></span>
+              <span class="visually-hidden">Purple</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label class="check">
+            <input id="note-pinned" type="checkbox"> Pin to top
+          </label>
+          <label class="check">
+            <input id="note-favorite" type="checkbox"> Favorite
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="editor-delete" class="btn btn-danger hidden" type="button">Delete</button>
+        <button id="editor-cancel" class="btn modal-actions-end" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Scripts load in dependency order. No ES modules, so the app works
+       when index.html is opened straight from disk. -->
+  <script src="js/ui.js"></script>
+  <script src="js/script.js"></script>
 </body>
 </html>
