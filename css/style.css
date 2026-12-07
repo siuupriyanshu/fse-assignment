@@ -175,6 +175,11 @@ select {
   border-color: var(--color-accent);
 }
 
+/* Draw the focus ring on top of the border, so it reads as one line */
+.input:focus-visible {
+  outline-offset: -1px;
+}
+
 .input::placeholder {
   color: var(--color-muted);
 }
