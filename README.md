@@ -23,7 +23,7 @@ Notes are saved in the browser's localStorage, so they are still there after a r
 | Color labels | Six soft colors for note cards |
 | Word counter | Live word and character count in the editor |
 
-The layout adapts to small screens: under 768px the sidebar moves above the dashboard, cards stack in one column and the editor fills the screen.
+The dashboard has a collapsible “Take a note” composer and a responsive card grid; selecting a card opens it in the editor. The desktop sidebar collapses to an icon rail and expands on hover or keyboard focus; on small screens it becomes a compact menu that opens on tap. Cards stack in one column under 768px, and the editor fills the screen.
 
 ## Project structure
 

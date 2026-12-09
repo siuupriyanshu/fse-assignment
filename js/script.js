@@ -20,9 +20,50 @@ function saveAndRender() {
   renderNotes();
 }
 
-// "Create Note" button: open an empty editor.
+// "Take a note" prompt: expand the inline composer.
 function handleCreateClick() {
-  openEditor(null);
+  openQuickComposer();
+}
+
+function handleMobileNavToggle() {
+  setMobileNavOpen(!isMobileNavOpen());
+}
+
+function handleOutsideSidebarClick(event) {
+  if (isMobileNavOpen() && !els.sidebar.contains(event.target)) {
+    setMobileNavOpen(false);
+  }
+}
+
+// Saving or closing the composer saves any non-empty draft as a new note.
+function finishQuickNote() {
+  const title = els.quickTitle.value;
+  const content = els.quickContent.value;
+  let note = null;
+
+  if (title.trim() !== '' || content.trim() !== '') {
+    const category = CATEGORIES.includes(currentView) ? currentView : CATEGORIES[0];
+    note = createNote({
+      title: title,
+      content: content,
+      category: category,
+      color: 'none'
+    });
+    showNote(note);
+  }
+
+  closeQuickComposer();
+  if (note) {
+    saveAndRender();
+    focusCard(note.id);
+  } else {
+    els.createBtn.focus();
+  }
+}
+
+function handleQuickNoteSubmit(event) {
+  event.preventDefault();
+  finishQuickNote();
 }
 
 // One click listener for the whole sidebar navigation (event delegation):
@@ -34,6 +75,7 @@ function handleNavClick(event) {
   }
   currentView = item.dataset.view;
   renderNotes();
+  setMobileNavOpen(false);
 }
 
 // The dashboard is filtered while the user types in the search box.
@@ -84,8 +126,8 @@ function handleGridClick(event) {
   focusCard(id, action);
 }
 
-// Close the editor without saving and put keyboard focus back where it
-// was: on the note's card, or on Create Note for a new note.
+// Close the editor without saving and return focus to the note card or
+// the collapsed composer prompt.
 function cancelEditor() {
   const id = editingId;
   closeEditor();
@@ -173,12 +215,19 @@ function handleKeydown(event) {
     cancelConfirm();
   } else if (isEditorOpen()) {
     cancelEditor();
+  } else if (isQuickComposerOpen()) {
+    finishQuickNote();
+  } else if (isMobileNavOpen()) {
+    setMobileNavOpen(false);
   }
 }
 
 // Attach every listener once, at startup.
 function registerEventListeners() {
   els.createBtn.addEventListener('click', handleCreateClick);
+  els.mobileNavToggle.addEventListener('click', handleMobileNavToggle);
+  els.quickForm.addEventListener('submit', handleQuickNoteSubmit);
+  els.quickClose.addEventListener('click', finishQuickNote);
   els.navigation.addEventListener('click', handleNavClick);
   els.searchInput.addEventListener('input', handleSearchInput);
   els.noteGrid.addEventListener('click', handleGridClick);
@@ -190,6 +239,7 @@ function registerEventListeners() {
   els.editorOverlay.addEventListener('mousedown', handleEditorBackdrop);
   els.contentInput.addEventListener('input', handleContentInput);
   document.addEventListener('keydown', handleKeydown);
+  document.addEventListener('click', handleOutsideSidebarClick, true);
 }
 
 // Entry point: load the notes, connect the events, draw the page.

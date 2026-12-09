@@ -24,11 +24,104 @@
 
   .sidebar {
     position: static;
+    z-index: auto;
+    width: auto;
     height: auto;
     gap: var(--space-12);
     padding: var(--space-16);
     border-right: none;
     border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+    transition: none;
+    box-shadow: none;
+  }
+
+  .sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  .sidebar-content {
+    display: none;
+  }
+
+  .sidebar.mobile-open .sidebar-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    width: 100%;
+  }
+
+  .mobile-nav-toggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .mobile-nav-toggle svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
+  .menu-close-icon,
+  .mobile-nav-toggle[aria-expanded="true"] .menu-open-icon {
+    display: none;
+  }
+
+  .mobile-nav-toggle[aria-expanded="true"] .menu-close-icon {
+    display: block;
+  }
+
+  .sidebar:hover,
+  .sidebar:focus-within {
+    width: auto;
+    box-shadow: none;
+  }
+
+  .sidebar-label,
+  .nav-label {
+    max-width: 180px;
+    opacity: 1;
+  }
+
+  .sidebar-search {
+    width: 100%;
+    margin: 0;
+  }
+
+  .sidebar-search .input,
+  .sidebar:hover .sidebar-search .input,
+  .sidebar:focus-within .sidebar-search .input {
+    width: 100%;
+    color: var(--color-text);
+    caret-color: auto;
+  }
+
+  .sidebar-search .input::placeholder {
+    color: var(--color-muted);
+  }
+
+  .sidebar:not(:hover):not(:focus-within) .nav-heading {
+    height: auto;
+    margin: var(--space-12) 0 var(--space-4);
+    padding: 0;
+    overflow: visible;
+    border-top: none;
+    color: var(--color-muted);
   }
 
   .app-name {
@@ -43,6 +136,8 @@
 
   .nav-item {
     width: auto;
+    gap: var(--space-8);
+    padding: 0 var(--space-8);
   }
 
   .nav-heading {
@@ -54,9 +149,17 @@
     padding: var(--space-24) var(--space-16);
   }
 
-  /* One card per row */
+  /* One card column on phones */
   .note-grid {
     grid-template-columns: 1fr;
+  }
+
+  .quick-composer {
+    margin-bottom: var(--space-24);
+  }
+
+  .quick-note-form {
+    padding: var(--space-16);
   }
 
   .icon-btn {

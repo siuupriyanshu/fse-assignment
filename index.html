@@ -13,37 +13,118 @@
 
     <!-- Area 1: sidebar with search, views and categories -->
     <aside class="sidebar">
-      <h1 class="app-name">NoteSpace</h1>
+      <div class="sidebar-top">
+        <h1 class="app-name">
+          <svg class="app-logo-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M10 4h12M11 7h10M13 10v2c0 3-7 4-7 9 0 5 4 9 10 9s10-4 10-9c0-5-7-6-7-9v-2"></path>
+          </svg>
+          <span class="sidebar-label">NoteSpace</span>
+        </h1>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button"
+                aria-controls="sidebar-content" aria-expanded="false" aria-label="Open navigation">
+          <svg class="menu-open-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+          <svg class="menu-close-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"></path>
+          </svg>
+        </button>
+      </div>
 
-      <label class="visually-hidden" for="search-input">Search your notes</label>
-      <input id="search-input" class="input" type="search" placeholder="Search your notes...">
+      <div id="sidebar-content" class="sidebar-content">
+        <label class="visually-hidden" for="search-input">Search your notes</label>
+        <div class="sidebar-search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.3"></circle>
+            <path d="m15.5 15.5 4 4"></path>
+          </svg>
+          <input id="search-input" class="input" type="search" placeholder="Search your notes...">
+        </div>
 
-      <!-- Each button's data-view says which notes the dashboard shows -->
-      <nav id="navigation" class="nav" aria-label="Views">
-        <ul class="nav-list">
-          <li><button class="nav-item active" type="button" data-view="all" aria-current="page">All Notes</button></li>
-          <li><button class="nav-item" type="button" data-view="favorites">Favorites</button></li>
-          <li><button class="nav-item" type="button" data-view="archive">Archive</button></li>
-        </ul>
+        <!-- Each button's data-view says which notes the dashboard shows -->
+        <nav id="navigation" class="nav" aria-label="Views">
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item active" type="button" data-view="all" aria-current="page"
+                      title="All Notes">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="3.5" width="16" height="17" rx="2.5"></rect>
+                  <path d="M8 8h8M8 12h8M8 16h5"></path>
+                </svg>
+                <span class="nav-label">All Notes</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item" type="button" data-view="favorites" title="Favorites">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path>
+                </svg>
+                <span class="nav-label">Favorites</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item" type="button" data-view="archive" title="Archive">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 8.5h16v11H4zM3 4.5h18v4H3zM9 12.5h6"></path>
+                </svg>
+                <span class="nav-label">Archive</span>
+              </button>
+            </li>
+          </ul>
 
-        <h2 class="nav-heading">Categories</h2>
-        <ul class="nav-list">
-          <li><button class="nav-item" type="button" data-view="Personal">Personal</button></li>
-          <li><button class="nav-item" type="button" data-view="Study">Study</button></li>
-          <li><button class="nav-item" type="button" data-view="Work">Work</button></li>
-        </ul>
-      </nav>
+          <h2 class="nav-heading">Categories</h2>
+          <ul class="nav-list">
+            <li>
+              <button class="nav-item" type="button" data-view="Personal" title="Personal">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.3"></circle>
+                  <path d="M5 20c.7-3.4 3.1-5.2 7-5.2s6.3 1.8 7 5.2"></path>
+                </svg>
+                <span class="nav-label">Personal</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item" type="button" data-view="Study" title="Study">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 5.5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5.5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"></path>
+                </svg>
+                <span class="nav-label">Study</span>
+              </button>
+            </li>
+            <li>
+              <button class="nav-item" type="button" data-view="Work" title="Work">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3.5" y="7" width="17" height="13" rx="2"></rect>
+                  <path d="M8 7V4.5h8V7M3.5 12h17M10 12v2h4v-2"></path>
+                </svg>
+                <span class="nav-label">Work</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </aside>
 
     <!-- Area 2: dashboard with the note cards -->
     <main class="dashboard">
-      <header class="dashboard-header">
-        <div>
-          <h2 id="view-heading" class="view-heading">My Notes</h2>
-          <p id="note-count" class="note-count">No notes</p>
-        </div>
-        <button id="create-note-btn" class="btn btn-primary" type="button">Create Note</button>
-      </header>
+      <section id="quick-composer" class="quick-composer" aria-label="Create a note">
+        <button id="create-note-btn" class="composer-collapsed" type="button"
+                aria-controls="quick-note-form" aria-expanded="false">
+          <span>Take a note...</span>
+          <span class="composer-pencil" aria-hidden="true">＋</span>
+        </button>
+        <form id="quick-note-form" class="quick-note-form hidden" autocomplete="off">
+          <label class="visually-hidden" for="quick-note-title">Title</label>
+          <input id="quick-note-title" class="input quick-note-title" type="text" placeholder="Title">
+          <label class="visually-hidden" for="quick-note-content">Note</label>
+          <textarea id="quick-note-content" class="input quick-note-content"
+                    placeholder="Take a note..." rows="3"></textarea>
+          <div class="quick-note-actions">
+            <button id="composer-close" class="btn" type="button">Close</button>
+            <button class="btn btn-primary" type="submit">Save note</button>
+          </div>
+        </form>
+      </section>
 
       <!-- Note cards are created by JavaScript and placed in this list -->
       <ul id="note-grid" class="note-grid"></ul>

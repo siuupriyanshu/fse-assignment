@@ -10,11 +10,16 @@
 // so every element already exists when this runs.
 const els = {
   app: document.querySelector('#app'),
+  sidebar: document.querySelector('.sidebar'),
+  mobileNavToggle: document.querySelector('#mobile-nav-toggle'),
   searchInput: document.querySelector('#search-input'),
   navigation: document.querySelector('#navigation'),
-  viewHeading: document.querySelector('#view-heading'),
-  noteCount: document.querySelector('#note-count'),
   createBtn: document.querySelector('#create-note-btn'),
+  quickComposer: document.querySelector('#quick-composer'),
+  quickForm: document.querySelector('#quick-note-form'),
+  quickTitle: document.querySelector('#quick-note-title'),
+  quickContent: document.querySelector('#quick-note-content'),
+  quickClose: document.querySelector('#composer-close'),
   noteGrid: document.querySelector('#note-grid'),
   emptyMessage: document.querySelector('#empty-message'),
   editorOverlay: document.querySelector('#editor-overlay'),
@@ -62,28 +67,6 @@ function formatDate(date) {
   return date.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
 }
 
-// Text under the heading: "No notes", "1 note", "4 notes".
-function formatCount(count) {
-  if (count === 0) {
-    return 'No notes';
-  }
-  return count === 1 ? '1 note' : count + ' notes';
-}
-
-// The dashboard heading for a view.
-function getViewTitle(view) {
-  if (view === 'all') {
-    return 'My Notes';
-  }
-  if (view === 'favorites') {
-    return 'Favorites';
-  }
-  if (view === 'archive') {
-    return 'Archive';
-  }
-  return view; // a category name
-}
-
 // The one-line message shown when the current view has no cards.
 function getEmptyMessage() {
   if (searchText.trim() !== '') {
@@ -117,6 +100,23 @@ function renderSidebar() {
   if (els.searchInput.value !== searchText) {
     els.searchInput.value = searchText;
   }
+}
+
+function setMobileNavOpen(isOpen) {
+  const wasOpen = els.sidebar.classList.contains('mobile-open');
+  els.sidebar.classList.toggle('mobile-open', isOpen);
+  els.mobileNavToggle.setAttribute('aria-expanded', String(isOpen));
+  els.mobileNavToggle.setAttribute(
+    'aria-label',
+    isOpen ? 'Close navigation' : 'Open navigation');
+
+  if (wasOpen && !isOpen) {
+    els.mobileNavToggle.focus();
+  }
+}
+
+function isMobileNavOpen() {
+  return els.sidebar.classList.contains('mobile-open');
 }
 
 // Build one small icon button for a card. `action` is stored in
@@ -165,7 +165,7 @@ function createNoteCard(note) {
   if (note.content.trim() !== '') {
     const preview = document.createElement('span');
     preview.className = 'note-card-preview';
-    preview.textContent = note.content.trim().slice(0, 240);
+    preview.textContent = note.content.trim();
     body.appendChild(preview);
   }
 
@@ -209,8 +209,6 @@ function renderNotes() {
   const visible = getVisibleNotes(currentView, searchText);
 
   renderSidebar();
-  els.viewHeading.textContent = getViewTitle(currentView);
-  els.noteCount.textContent = formatCount(visible.length);
 
   clearChildren(els.noteGrid);
   visible.forEach(function (note) {
@@ -221,8 +219,31 @@ function renderNotes() {
   els.emptyMessage.classList.toggle('hidden', visible.length > 0);
 }
 
+// Show the inline composer used to create a note.
+function openQuickComposer() {
+  els.quickComposer.classList.add('is-open');
+  els.quickForm.classList.remove('hidden');
+  els.createBtn.classList.add('hidden');
+  els.createBtn.setAttribute('aria-expanded', 'true');
+  els.quickTitle.focus();
+}
+
+// Collapse the composer and clear its draft after it has been saved or discarded.
+function closeQuickComposer() {
+  els.quickComposer.classList.remove('is-open');
+  els.quickForm.classList.add('hidden');
+  els.createBtn.classList.remove('hidden');
+  els.createBtn.setAttribute('aria-expanded', 'false');
+  els.quickTitle.value = '';
+  els.quickContent.value = '';
+}
+
+function isQuickComposerOpen() {
+  return els.quickComposer.classList.contains('is-open');
+}
+
 // Move keyboard focus to one button on a note's card ("open" is the card
-// itself), or to the Create Note button if that card is not on screen.
+// itself), or to the composer prompt if that card is not on screen.
 // Used after a redraw, because redrawing replaces the focused element.
 function focusCard(id, action) {
   const button = els.noteGrid.querySelector(

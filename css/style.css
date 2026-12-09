@@ -22,29 +22,29 @@
    in one place. */
 
 :root {
-  /* Neutral base */
-  --color-page: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-muted: #5f6672;
-  --color-border: #e4e4e0;
-  --color-hover: rgba(31, 35, 40, 0.06);
-  --color-backdrop: rgba(31, 35, 40, 0.4);
+  /* Deep neutral base */
+  --color-page: #0c0f14;
+  --color-surface: #141922;
+  --color-text: #e8ecf3;
+  --color-muted: #8c96a8;
+  --color-border: #252d39;
+  --color-hover: rgba(232, 236, 243, 0.07);
+  --color-backdrop: rgba(3, 5, 9, 0.76);
 
   /* The one accent color: primary button, active sidebar item, focus */
-  --color-accent: #3b5bdb;
-  --color-accent-soft: #edf0fc;
-  --color-on-accent: #ffffff;
+  --color-accent: #9aa8ff;
+  --color-accent-soft: rgba(154, 168, 255, 0.12);
+  --color-on-accent: #111522;
 
-  --color-danger: #c92a2a;
+  --color-danger: #ff858b;
 
-  /* Note color labels: soft pastels, pale enough for dark text */
-  --note-none: #ffffff;
-  --note-yellow: #fdf6d8;
-  --note-green: #e6f4e4;
-  --note-blue: #e3effb;
-  --note-pink: #fbe6ee;
-  --note-purple: #eee8fa;
+  /* Muted note tints, designed for the dark palette */
+  --note-none: #141922;
+  --note-yellow: #29261c;
+  --note-green: #1c2924;
+  --note-blue: #1c2635;
+  --note-pink: #2b2029;
+  --note-purple: #252238;
 
   /* Spacing scale, based on 4px */
   --space-4: 4px;
@@ -62,10 +62,11 @@
   --weight-regular: 400;
   --weight-semibold: 600;
 
-  --radius: 8px;
-  --transition: 150ms ease;
-  --control-height: 36px;
-  --sidebar-width: 240px;
+  --radius: 10px;
+  --transition: 180ms ease;
+  --control-height: 40px;
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 76px;
 }
 
 /* ---------- 2. Base styles and helpers ---------- */
@@ -80,10 +81,11 @@ body {
   margin: 0;
   background: var(--color-page);
   color: var(--color-text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: var(--text-md);
   font-weight: var(--weight-regular);
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -137,11 +139,16 @@ select {
   background: var(--color-surface);
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color var(--transition), background var(--transition);
+  transition: border-color var(--transition), background var(--transition), transform var(--transition);
 }
 
 .btn:hover {
-  border-color: var(--color-muted);
+  border-color: #465164;
+  background: #1a202b;
+}
+
+.btn:active {
+  transform: translateY(1px);
 }
 
 /* The single primary button on screen */
@@ -150,11 +157,13 @@ select {
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: var(--weight-semibold);
+  box-shadow: 0 4px 14px rgba(111, 130, 255, 0.16);
 }
 
 .btn-primary:hover {
   border-color: var(--color-accent);
-  filter: brightness(0.92);
+  background: #acb7ff;
+  color: #111522;
 }
 
 .input {
@@ -163,16 +172,18 @@ select {
   padding: var(--space-4) var(--space-12);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: var(--color-surface);
-  transition: border-color var(--transition);
+  background: #10151d;
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
 }
 
 .input:hover {
-  border-color: var(--color-muted);
+  border-color: #465164;
 }
 
 .input:focus {
   border-color: var(--color-accent);
+  background: #121823;
+  box-shadow: 0 0 0 3px rgba(154, 168, 255, 0.1);
 }
 
 /* Draw the focus ring on top of the border, so it reads as one line */
@@ -194,52 +205,180 @@ select {
 /* Two columns: fixed sidebar, flexible dashboard */
 .app {
   display: grid;
-  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 /* ---------- 5. Sidebar ---------- */
 
-/* Stays in place while the dashboard scrolls */
+/* The rail expands over the dashboard on hover or keyboard focus. */
+.sidebar-top,
+.sidebar-content {
+  display: contents;
+}
+
+.mobile-nav-toggle {
+  display: none;
+}
+
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 5;
   align-self: start;
+  width: var(--sidebar-collapsed-width);
   height: 100vh;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  padding: var(--space-24) var(--space-16);
+  padding: var(--space-24) 12px;
   border-right: 1px solid var(--color-border);
+  background: #10141b;
+  transition: width var(--transition), box-shadow var(--transition);
+}
+
+.sidebar:hover,
+.sidebar:focus-within {
+  width: var(--sidebar-width);
+  box-shadow: 12px 0 32px rgba(0, 0, 0, 0.28);
 }
 
 .app-name {
-  padding: 0 var(--space-12);
-  font-size: var(--text-lg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 18px;
   font-weight: var(--weight-semibold);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.app-logo-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 6px rgba(154, 168, 255, 0.45));
+}
+
+.sidebar-label,
+.nav-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  transition: max-width var(--transition), opacity var(--transition);
+}
+
+.sidebar:hover .sidebar-label,
+.sidebar:hover .nav-label,
+.sidebar:focus-within .sidebar-label,
+.sidebar:focus-within .nav-label {
+  max-width: 180px;
+  opacity: 1;
+}
+
+.sidebar-search {
+  position: relative;
+  width: 44px;
+  margin: 0 auto;
+  transition: width var(--transition);
+}
+
+.sidebar-search .input {
+  width: 44px;
+  min-width: 44px;
+  padding-left: 40px;
+  color: transparent;
+  caret-color: transparent;
+  transition: width var(--transition), border-color var(--transition),
+    background var(--transition), box-shadow var(--transition);
+}
+
+.sidebar-search .input::placeholder {
+  color: transparent;
+}
+
+.search-icon {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.sidebar:hover .sidebar-search,
+.sidebar:focus-within .sidebar-search {
+  width: 100%;
+}
+
+.sidebar:hover .sidebar-search .input,
+.sidebar:focus-within .sidebar-search .input {
+  width: 100%;
+  color: var(--color-text);
+  caret-color: auto;
+}
+
+.sidebar:hover .sidebar-search .input::placeholder,
+.sidebar:focus-within .sidebar-search .input::placeholder {
+  color: var(--color-muted);
+}
+
+.nav {
+  width: 100%;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-8);
 }
 
 .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   width: 100%;
-  height: var(--control-height);
-  padding: 0 var(--space-12);
+  height: 48px;
+  padding: 0 14px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: none;
   text-align: left;
   cursor: pointer;
   transition: background var(--transition), color var(--transition);
 }
 
+.nav-icon {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
 .nav-item:hover {
   background: var(--color-hover);
+  color: var(--color-text);
 }
 
 /* The view currently shown in the dashboard */
@@ -259,29 +398,109 @@ select {
   text-transform: uppercase;
 }
 
+.sidebar:not(:hover):not(:focus-within) .nav-heading {
+  height: 1px;
+  margin: var(--space-12) 0;
+  padding: 0;
+  overflow: hidden;
+  border-top: 1px solid var(--color-border);
+  color: transparent;
+}
+
 /* ---------- 6. Dashboard ---------- */
 
 .dashboard {
   min-width: 0;
-  padding: var(--space-32);
+  padding: 48px clamp(24px, 5vw, 72px);
 }
 
-.dashboard-header {
+.quick-composer {
+  width: min(100%, 620px);
+  margin: 0 auto 36px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.quick-composer:focus-within,
+.quick-composer.is-open {
+  border-color: #3b4658;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.2);
+}
+
+.composer-collapsed {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16);
-  margin-bottom: var(--space-24);
-}
-
-.view-heading {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-semibold);
-  line-height: 1.25;
-}
-
-.note-count {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
   color: var(--color-muted);
+  text-align: left;
+  cursor: pointer;
+}
+
+.composer-collapsed:hover {
+  color: var(--color-text);
+}
+
+.composer-pencil {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-accent);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.quick-note-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 18px;
+}
+
+.quick-note-title {
+  border-color: transparent;
+  background: transparent;
+  font-size: 18px;
+  font-weight: var(--weight-semibold);
+}
+
+.quick-note-title:focus {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.quick-note-content {
+  min-height: 88px;
+  padding: var(--space-8) var(--space-12);
+  border-color: transparent;
+  background: transparent;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.quick-note-content:focus {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.quick-note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding-top: var(--space-8);
 }
 
 /* One short line shown when there is nothing to list */
@@ -325,9 +544,10 @@ select {
   max-height: 100%;
   overflow-y: auto;
   padding: var(--space-24);
-  border-radius: var(--radius);
+  border: 1px solid #2a3341;
+  border-radius: 16px;
   background: var(--color-surface);
-  box-shadow: 0 12px 32px rgba(31, 35, 40, 0.16);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
 }
 
 @keyframes fade-in {
@@ -336,9 +556,10 @@ select {
 }
 
 .modal-heading {
-  color: var(--color-muted);
-  font-size: var(--text-md);
-  font-weight: var(--weight-regular);
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.025em;
 }
 
 .editor-title {
@@ -461,10 +682,12 @@ select {
 
 /* ---------- 9. Note cards ---------- */
 
-/* As many columns as fit, each at least 260px wide */
+/* Fill the available dashboard width with as many cards as can fit. */
 .note-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 320px));
+  justify-content: center;
+  align-items: start;
   gap: var(--space-16);
 }
 
@@ -472,15 +695,18 @@ select {
 .note-card {
   display: flex;
   flex-direction: column;
+  width: 100%;
   min-width: 0;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: 14px;
   cursor: pointer;
-  transition: border-color var(--transition);
+  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .note-card:hover {
-  border-color: var(--color-muted);
+  border-color: #465164;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
 }
 
 /* The clickable part of the card: title and preview */
@@ -491,7 +717,7 @@ select {
   justify-content: flex-start;
   gap: var(--space-8);
   min-width: 0;
-  padding: var(--space-16) var(--space-16) var(--space-12);
+  padding: 20px 20px var(--space-12);
   border: none;
   border-radius: var(--radius);
   background: none;
@@ -500,20 +726,16 @@ select {
 }
 
 .note-card-title {
-  font-size: var(--text-lg);
+  font-size: 17px;
   font-weight: var(--weight-semibold);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-/* Show at most three lines of the content, then "..." */
+/* Keep the full note text visible so cards can grow to their content. */
 .note-card-preview {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  color: var(--color-muted);
+  white-space: pre-wrap;
+  color: #a7b0bf;
   overflow-wrap: anywhere;
 }
 
@@ -553,13 +775,14 @@ select {
   background: none;
   cursor: pointer;
   opacity: 0;
-  transition: opacity var(--transition), background var(--transition);
+  transition: opacity var(--transition), background var(--transition), transform var(--transition);
 }
 
 .icon-btn img {
   display: block;
   width: 16px;
   height: 16px;
+  filter: invert(1);
 }
 
 /* A switched-on pin or favorite stays visible as a quiet marker */
@@ -571,6 +794,7 @@ select {
 
 .icon-btn:hover {
   background: var(--color-hover);
+  transform: scale(1.06);
 }
 
 /* ---------- 10. Status message ---------- */
